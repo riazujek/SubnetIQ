@@ -1,0 +1,529 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/topologyRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_brutalist_dark">
+
+    <ScrollView
+        android:id="@+id/topologyScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/verifyBarContainer">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
+
+            <!-- Header -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Topology"
+                    android:textColor="@color/accent_cyan"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-black" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/tvScenarioSolvedBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="✓ SOLVED"
+                        android:textColor="@color/status_correct_green"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:fontFamily="monospace"
+                        android:layout_marginEnd="8dp"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:cardBackgroundColor="@color/surface_card"
+                        app:strokeColor="@color/stroke_grid_gray"
+                        app:strokeWidth="1dp"
+                        app:cardCornerRadius="4dp"
+                        app:cardElevation="0dp">
+
+                        <TextView
+                            android:id="@+id/tvScenarioBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="SCENARIO 1/5"
+                            android:textColor="@color/accent_cyan"
+                            android:textSize="10sp"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="5dp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace" />
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+            </RelativeLayout>
+
+            <!-- Scenario Header Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/surface_card"
+                app:strokeColor="@color/stroke_grid_gray"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="0dp"
+                android:layout_marginBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/tvScenarioBase"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentStart="true"
+                            android:layout_toStartOf="@id/btnNewScenario"
+                            android:layout_centerVertical="true"
+                            android:text="Base: 192.168.1.0/24"
+                            android:textColor="@color/text_primary_white"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnNewScenario"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingHorizontal="10dp"
+                            android:text="NEW SCENARIO"
+                            android:textColor="@color/accent_cyan"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            app:strokeColor="@color/accent_cyan"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="4dp" />
+                    </RelativeLayout>
+
+                    <TextView
+                        android:id="@+id/tvScenarioRequirements"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="LAN A → 50 hosts, LAN B → 25 hosts, LAN C → 10 hosts (incl. gateway)"
+                        android:textColor="@color/accent_cyan"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:fontFamily="monospace"
+                        android:lineSpacingExtra="2dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Host counts include each LAN's gateway IP. Assign non-overlapping VLSM subnets within the base pool."
+                        android:textColor="@color/text_secondary_gray"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Network Diagram Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="MULTI-LAN NETWORK DIAGRAM"
+                android:textColor="@color/text_secondary_gray"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace"
+                android:layout_marginBottom="6dp" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/surface_card"
+                app:strokeColor="@color/stroke_grid_gray"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="0dp"
+                android:layout_marginBottom="12dp">
+
+                <com.example.subnetiq.TopologyDiagramView
+                    android:id="@+id/topologyDiagram"
+                    android:layout_width="match_parent"
+                    android:layout_height="222dp" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Subnet Assignments Input Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SUBNET ASSIGNMENTS (IP/CIDR)"
+                android:textColor="@color/text_secondary_gray"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace"
+                android:layout_marginBottom="6dp" />
+
+            <!-- LAN A Input Row -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLan0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/surface_card"
+                app:strokeColor="@color/stroke_grid_gray"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="0dp"
+                android:layout_marginBottom="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <View
+                            android:id="@+id/dotLan0"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@color/text_secondary_gray"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvLanLabel0"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="LAN A (50h)"
+                            android:textColor="@color/text_secondary_gray"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:layout_marginEnd="10dp" />
+
+                        <EditText
+                            android:id="@+id/etLan0"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="192.168.1.0/26"
+                            android:textColorHint="#4A515E"
+                            android:textColor="@color/text_primary_white"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:singleLine="true"
+                            android:inputType="textVisiblePassword|textNoSuggestions"
+                            android:digits="0123456789./"
+                            android:imeOptions="actionNext" />
+
+                        <TextView
+                            android:id="@+id/tvLanStatus0"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=""
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:layout_marginStart="8dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvLanRange0"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textSize="10sp"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/text_secondary_gray"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- LAN B Input Row -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLan1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/surface_card"
+                app:strokeColor="@color/stroke_grid_gray"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="0dp"
+                android:layout_marginBottom="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <View
+                            android:id="@+id/dotLan1"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@color/text_secondary_gray"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvLanLabel1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="LAN B (25h)"
+                            android:textColor="@color/text_secondary_gray"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:layout_marginEnd="10dp" />
+
+                        <EditText
+                            android:id="@+id/etLan1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="IP/CIDR"
+                            android:textColorHint="#4A515E"
+                            android:textColor="@color/text_primary_white"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:singleLine="true"
+                            android:inputType="textVisiblePassword|textNoSuggestions"
+                            android:digits="0123456789./"
+                            android:imeOptions="actionNext" />
+
+                        <TextView
+                            android:id="@+id/tvLanStatus1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=""
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:layout_marginStart="8dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvLanRange1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textSize="10sp"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/text_secondary_gray"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- LAN C Input Row -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLan2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/surface_card"
+                app:strokeColor="@color/stroke_grid_gray"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="0dp"
+                android:layout_marginBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <View
+                            android:id="@+id/dotLan2"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@color/text_secondary_gray"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvLanLabel2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="LAN C (10h)"
+                            android:textColor="@color/text_secondary_gray"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:layout_marginEnd="10dp" />
+
+                        <EditText
+                            android:id="@+id/etLan2"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="IP/CIDR"
+                            android:textColorHint="#4A515E"
+                            android:textColor="@color/text_primary_white"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:singleLine="true"
+                            android:inputType="textVisiblePassword|textNoSuggestions"
+                            android:digits="0123456789./"
+                            android:imeOptions="actionDone" />
+
+                        <TextView
+                            android:id="@+id/tvLanStatus2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=""
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:layout_marginStart="8dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvLanRange2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textSize="10sp"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/text_secondary_gray"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Diagnostic / Verification Box (Red on error, Green on success) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDiagnostic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/status_error_bg"
+                app:strokeColor="@color/status_error_red"
+                app:strokeWidth="1.5dp"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="0dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/tvDiagnosticTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="NETWORK CONFLICT DETECTED"
+                        android:textColor="@color/status_error_red"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:fontFamily="monospace" />
+
+                    <TextView
+                        android:id="@+id/tvDiagnosticMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/text_primary_white"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="2dp"
+                        tools:text="LAN B overlaps with LAN A's subnet range." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Verify Network CTA Bar -->
+    <LinearLayout
+        android:id="@+id/verifyBarContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="10dp"
+        android:background="@color/bg_brutalist_dark"
+        app:layout_constraintBottom_toTopOf="@id/bottom_navigation">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVerifyNetwork"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="VERIFY NETWORK"
+            android:textColor="@color/bg_brutalist_dark"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            app:backgroundTint="@color/accent_cyan"
+            app:cornerRadius="6dp" />
+    </LinearLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:menu="@menu/bottom_nav_menu"
+        app:itemIconTint="@color/nav_item_color_state"
+        app:itemTextColor="@color/nav_item_color_state"
+        android:background="@color/surface_card"
+        app:itemActiveIndicatorStyle="@null"
+        app:labelVisibilityMode="labeled" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

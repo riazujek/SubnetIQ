@@ -8,12 +8,13 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
+        android:theme="@style/Theme.SubnetIQ">
 
-        <!-- Dashboard / Main Hub -->
+        <!-- Launch Intro ("S" -> Swipe Reveal -> "SubnetIQ") -->
         <activity
-            android:name=".HomeActivity"
+            android:name=".SplashActivity"
             android:exported="true"
+            android:noHistory="true"
             android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -21,12 +22,31 @@
             </intent-filter>
         </activity>
 
-        <!-- Timed Drill Module -->
+        <!-- Dashboard / Main Hub -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Module 1: Study Center -->
+        <activity
+            android:name=".StudyActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Module 2: Timed Drill Module -->
         <activity
             android:name=".DrillActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden|adjustPan" />
+
+        <!-- Module 3: Topology Simulator -->
+        <activity
+            android:name=".TopologyActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 </manifest>
