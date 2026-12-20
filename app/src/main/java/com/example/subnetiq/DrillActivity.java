@@ -1,11 +1,16 @@
 package com.example.subnetiq;
 
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -43,11 +48,16 @@ public class DrillActivity extends AppCompatActivity {
     private String currentIp = "192.168.10.50";
     private int currentCidr = 26;
     private int questionCount = 0;
+    private int sessionCorrect = 0;
+    private int sessionAnswered = 0;
+    private int sessionTotalTime = 0;
     private int secondsRemaining = 60;
     private long remainingMillis = DRILL_DURATION_MS;
     private boolean timerPaused = false;
     private boolean questionLogged = false;
     private boolean questionSolved = false;
+    private boolean sessionFinished = false;
+    private AlertDialog sessionDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,7 +81,7 @@ public class DrillActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         WindowInsetsHelper.syncSelectedTab(bottomNav, R.id.nav_drill);
-        if (timerPaused && !questionSolved && remainingMillis > 0) {
+        if (timerPaused && !questionSolved && !sessionFinished && remainingMillis > 0) {
             timerPaused = false;
             startCountdown(remainingMillis);
         }
@@ -132,7 +142,7 @@ public class DrillActivity extends AppCompatActivity {
                 tvFirstHostFeedback, tvLastHostFeedback, tvBroadcastFeedback
         };
 
-        btnSkipQuestion.setOnClickListener(v -> loadNextQuestion());
+        btnSkipQuestion.setOnClickListener(v -> advanceOrShowSummary());
     }
 
     private void configureInputs() {
@@ -197,7 +207,7 @@ public class DrillActivity extends AppCompatActivity {
         if (btnKeySubmit != null) {
             btnKeySubmit.setOnClickListener(v -> {
                 if (questionSolved) {
-                    loadNextQuestion();
+                    advanceOrShowSummary();
                 } else {
                     verifyUserSubmission();
                 }
@@ -228,7 +238,7 @@ public class DrillActivity extends AppCompatActivity {
     }
 
     private void appendToActiveInput(String value) {
-        if (questionSolved) return;
+        if (questionSolved || sessionFinished) return;
         EditText et = getActiveEditText();
         clearFieldFeedback(et);
         int start = Math.max(et.getSelectionStart(), 0);
@@ -237,7 +247,7 @@ public class DrillActivity extends AppCompatActivity {
     }
 
     private void backspaceActiveInput() {
-        if (questionSolved) return;
+        if (questionSolved || sessionFinished) return;
         EditText et = getActiveEditText();
         clearFieldFeedback(et);
         int start = Math.max(et.getSelectionStart(), 0);
@@ -250,14 +260,35 @@ public class DrillActivity extends AppCompatActivity {
     }
 
     private void clearActiveInput() {
-        if (questionSolved) return;
+        if (questionSolved || sessionFinished) return;
         EditText et = getActiveEditText();
         clearFieldFeedback(et);
         et.setText("");
     }
 
+    private void advanceOrShowSummary() {
+        if (questionCount >= TOTAL_QUESTIONS) {
+            showSessionSummaryDialog();
+        } else {
+            loadNextQuestion();
+        }
+    }
+
+    private void resetSessionAndRestart() {
+        questionCount = 0;
+        sessionCorrect = 0;
+        sessionAnswered = 0;
+        sessionTotalTime = 0;
+        sessionFinished = false;
+        loadNextQuestion();
+    }
+
     private void loadNextQuestion() {
-        questionCount = (questionCount % TOTAL_QUESTIONS) + 1;
+        if (questionCount >= TOTAL_QUESTIONS) {
+            showSessionSummaryDialog();
+            return;
+        }
+        questionCount++;
         questionLogged = false;
         questionSolved = false;
         timerPaused = false;
@@ -289,6 +320,7 @@ public class DrillActivity extends AppCompatActivity {
         }
 
         cardTargetedHint.setVisibility(View.GONE);
+        btnSkipQuestion.setText(questionCount >= TOTAL_QUESTIONS ? "SUMMARY \u2192" : "NEXT \u2192");
         btnKeySubmit.setText("SUBMIT");
 
         etSubnetMask.requestFocus();
@@ -387,6 +419,9 @@ public class DrillActivity extends AppCompatActivity {
             if (firstAttemptWin) {
                 dbHelper.updateProgress(true, elapsed);
                 questionLogged = true;
+                sessionAnswered++;
+                sessionCorrect++;
+                sessionTotalTime += elapsed;
             }
 
             int updatedStreak = dbHelper.getCorrectStreak();
@@ -394,29 +429,41 @@ public class DrillActivity extends AppCompatActivity {
             updateStreakBadge(updatedStreak, false);
             tvDrillTierPill.setText("TIER " + updatedTier);
 
+            boolean isFinalQuestion = (questionCount >= TOTAL_QUESTIONS);
             cardTargetedHint.setVisibility(View.VISIBLE);
             cardTargetedHint.setCardBackgroundColor(greenBg);
             cardTargetedHint.setStrokeColor(green);
             if (firstAttemptWin && updatedTier > previousTier) {
                 tvTargetedHintTitle.setText("\u2713 PROMOTED TO TIER " + updatedTier + " (" + elapsed + "s)");
-                tvTargetedHintBody.setText("3 consecutive wins! Difficulty escalated—tap NEXT QUESTION below.");
+                tvTargetedHintBody.setText(isFinalQuestion
+                        ? "3 consecutive wins! Tap VIEW SUMMARY below to see your session score."
+                        : "3 consecutive wins! Difficulty escalated—tap NEXT QUESTION below.");
             } else {
                 tvTargetedHintTitle.setText(firstAttemptWin
                         ? "\u2713 ALL 6 PARAMETERS VERIFIED (" + elapsed + "s)"
                         : "\u2713 ALL 6 PARAMETERS CORRECT (RETRY)");
-                tvTargetedHintBody.setText(firstAttemptWin
-                        ? "Great work! Tap NEXT QUESTION below to advance."
-                        : "Fixed! Tap NEXT QUESTION below to start a new streak.");
+                if (isFinalQuestion) {
+                    tvTargetedHintBody.setText(firstAttemptWin
+                            ? "Session complete! Tap VIEW SUMMARY below to see your results."
+                            : "Fixed! Tap VIEW SUMMARY below to see your session results.");
+                } else {
+                    tvTargetedHintBody.setText(firstAttemptWin
+                            ? "Great work! Tap NEXT QUESTION below to advance."
+                            : "Fixed! Tap NEXT QUESTION below to start a new streak.");
+                }
             }
             tvTargetedHintTitle.setTextColor(green);
             btnSkipQuestion.setVisibility(View.GONE);
-            btnKeySubmit.setText("NEXT QUESTION \u2192");
+            btnKeySubmit.setText(isFinalQuestion ? "VIEW SUMMARY \u2192" : "NEXT QUESTION \u2192");
         } else {
             // Error or Timeout -> immediately reset streak to 0 ✓ STREAK and update adaptive tier
             int previousTier = dbHelper.getCurrentTier();
             if (!questionLogged) {
-                dbHelper.updateProgress(false, isTimeout ? 60 : Math.max(1, 60 - secondsRemaining));
+                int elapsed = isTimeout ? 60 : Math.max(1, 60 - secondsRemaining);
+                dbHelper.updateProgress(false, elapsed);
                 questionLogged = true;
+                sessionAnswered++;
+                sessionTotalTime += elapsed;
             } else {
                 dbHelper.resetStreak();
             }
@@ -426,7 +473,9 @@ public class DrillActivity extends AppCompatActivity {
 
             String hintText;
             if (isTimeout && firstErrorIdx == -1) {
-                hintText = "Time expired before you tapped SUBMIT — all 6 values were right! Tap NEXT \u2192 to continue.";
+                hintText = questionCount >= TOTAL_QUESTIONS
+                        ? "Time expired before you tapped SUBMIT — all 6 values were right! Tap SUMMARY \u2192 to view your results."
+                        : "Time expired before you tapped SUBMIT — all 6 values were right! Tap NEXT \u2192 to continue.";
             } else {
                 int hintIdx = (firstErrorIdx != -1) ? firstErrorIdx : 0;
                 hintText = SubnetEngine.getTargetedHint(fieldKeys[hintIdx], currentIp, currentCidr);
@@ -448,6 +497,7 @@ public class DrillActivity extends AppCompatActivity {
             tvTargetedHintTitle.setText(isTimeout ? "TIME EXPIRED · AI HINT" : "TARGETED AI HINT");
             tvTargetedHintTitle.setTextColor(cyan);
             tvTargetedHintBody.setText(hintText);
+            btnSkipQuestion.setText(questionCount >= TOTAL_QUESTIONS ? "SUMMARY \u2192" : "NEXT \u2192");
             btnSkipQuestion.setVisibility(View.VISIBLE);
         }
 
@@ -480,6 +530,64 @@ public class DrillActivity extends AppCompatActivity {
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private void showSessionSummaryDialog() {
+        if (isFinishing() || isDestroyed()) return;
+        if (timer != null) {
+            timer.cancel();
+            timer = null;
+        }
+        sessionFinished = true;
+
+        if (sessionDialog != null && sessionDialog.isShowing()) {
+            sessionDialog.dismiss();
+        }
+
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_drill_summary, null);
+        TextView tvSummaryTier = dialogView.findViewById(R.id.tvSummaryTier);
+        TextView tvSummaryScore = dialogView.findViewById(R.id.tvSummaryScore);
+        TextView tvSummaryAccuracy = dialogView.findViewById(R.id.tvSummaryAccuracy);
+        TextView tvSummaryAvgTime = dialogView.findViewById(R.id.tvSummaryAvgTime);
+        MaterialButton btnHome = dialogView.findViewById(R.id.btnSummaryHome);
+        MaterialButton btnPlayAgain = dialogView.findViewById(R.id.btnSummaryPlayAgain);
+
+        int denom = Math.max(1, sessionAnswered);
+        int accuracy = (sessionAnswered > 0) ? Math.round((sessionCorrect * 100f) / denom) : 0;
+        int avgTime = (sessionAnswered > 0) ? Math.round((float) sessionTotalTime / denom) : -1;
+        int currentTier = dbHelper.getCurrentTier();
+
+        tvSummaryTier.setText("TIER " + currentTier);
+        tvSummaryScore.setText(sessionCorrect + "/" + TOTAL_QUESTIONS);
+        tvSummaryAccuracy.setText(accuracy + "%");
+        tvSummaryAvgTime.setText(avgTime >= 0 ? (avgTime + "s") : "--s");
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setCancelable(false)
+                .create();
+        dialog.setCanceledOnTouchOutside(false);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        btnHome.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent intent = new Intent(this, HomeActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+            overridePendingTransition(0, 0);
+        });
+
+        btnPlayAgain.setOnClickListener(v -> {
+            dialog.dismiss();
+            resetSessionAndRestart();
+        });
+
+        sessionDialog = dialog;
+        dialog.show();
+    }
+
     private void setupBottomNavigation() {
         WindowInsetsHelper.setupBottomNavigation(this, bottomNav, R.id.nav_drill);
     }
@@ -488,5 +596,8 @@ public class DrillActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (timer != null) timer.cancel();
+        if (sessionDialog != null && sessionDialog.isShowing()) {
+            sessionDialog.dismiss();
+        }
     }
 }
